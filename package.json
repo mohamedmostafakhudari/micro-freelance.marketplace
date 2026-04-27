@@ -1,0 +1,15 @@
+{
+	"name": "micro-freelance-marketplace",
+	"private": true,
+	"workspaces": [
+		"apps/*",
+		"packages/shared"
+	],
+	"scripts": {
+		"dev": "concurrently \"npm run dev -w apps/frontend\" \"npm run dev -w apps/backend\""
+	},
+	"devDependencies": {
+		"@types/node": "^25.6.0",
+		"concurrently": "^9.2.1"
+	}
+}
