@@ -1,6 +1,19 @@
 import app from "./app.js";
-const PORT = 3000;
+import * as DB from "./config/db.js";
 
-app.listen(PORT, () => {
-	console.log(`App listening on port ${PORT}`);
-});
+const PORT = process.env.PORT || 3000;
+
+start();
+
+async function start() {
+	try {
+		await DB.connect();
+
+		app.listen(PORT, () => {
+			console.log(`App listening on port ${PORT}`);
+		});
+	} catch (err) {
+		console.log("DB couldn't connect");
+		console.log(err);
+	}
+}
