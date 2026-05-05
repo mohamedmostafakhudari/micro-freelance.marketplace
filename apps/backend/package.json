@@ -11,11 +11,21 @@
 	"license": "ISC",
 	"type": "module",
 	"dependencies": {
+		"@supabase/ssr": "^0.10.2",
+		"@supabase/supabase-js": "^2.105.1",
+		"bcryptjs": "^3.0.3",
+		"cookie-parser": "^1.4.7",
 		"cors": "^2.8.6",
 		"dotenv": "^17.4.2",
 		"express": "^5.2.1",
+		"express-validator": "^7.3.2",
+		"jsonwebtoken": "^9.0.3",
 		"mongoose": "^9.5.0",
-		"shared": "file:../../packages/shared"
+		"passport": "^0.7.0",
+		"passport-jwt": "^4.0.1",
+		"qs": "^6.15.1",
+		"shared": "file:../../packages/shared",
+		"slugify": "^1.6.9"
 	},
 	"devDependencies": {
 		"nodemon": "^3.1.14"
