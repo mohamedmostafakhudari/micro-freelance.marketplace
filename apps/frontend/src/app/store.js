@@ -1,8 +1,14 @@
 import { configureStore } from "@reduxjs/toolkit";
-import rootReducer from "./reducers";
+import authSliceReducer from "../features/auth/authSlice";
+import gigSliceReducer from "../features/gigs/gigSlice";
+import orderSliceReducer from "../features/orders/orderSlice";
 
 const store = configureStore({
-	reducer: rootReducer,
+	reducer: {
+		auth: authSliceReducer,
+		gig: gigSliceReducer,
+		order: orderSliceReducer,
+	},
 });
 
 export default store;

@@ -1,7 +1,6 @@
 import passport from "passport";
 
 export async function authenticate(req, res, next) {
-	console.log(req.cookies);
 	/* to methods of authentication but handled by the same middlewares [identical JWTs] */
 	passport.authenticate("jwt", { session: false }, (err, user, info) => {
 		if (err) return next(err);

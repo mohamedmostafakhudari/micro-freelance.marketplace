@@ -1,6 +1,6 @@
 import express from "express";
 import jwt from "jsonwebtoken";
-import { createClient } from "../lib/supabaseClient.js";
+import { createClient } from "../lib/supabaseServerClient.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import User from "../models/User.js";
 import AppError from "../utils/AppError.js";
@@ -18,7 +18,7 @@ router.get(
 		next();
 	},
 	async function (req, res) {
-		res.json(req.user);
+		res.status(200).json(req.user);
 	},
 );
 
@@ -37,14 +37,16 @@ router.get(
 		if (error) throw new AppError(error.message, 500);
 
 		// Supabase gives us the Google login URL - redirect the user there
-		console.log(data.url);
-		res.redirect(data.url);
+		if (data.url) {
+			res.redirect(data.url);
+		}
 	}),
 );
 
 router.get(
 	"/google/callback",
 	catchAsync(async (req, res) => {
+		// console.log("i am here");
 		const supabase = createClient(req, res);
 		const code = req.query.code;
 
@@ -100,7 +102,7 @@ router.get(
 
 		res.cookie("access_token", token, options);
 
-		return res.status(200).json({ message: "google sign in successful" });
+		return res.redirect("http://localhost:5173");
 	}),
 );
 
@@ -133,10 +135,10 @@ router.post(
 
 		// select("+password") so we can compare passwords, otherwise it won't be part of user (select false => schema)
 		const user = await User.findOne({ email }).select("+password").exec();
-		if (!user) throw new AppError("Invalid credentials", 400);
+		if (!user) throw new AppError("Invalid Email or Password", 400);
 
 		const isMatch = await user.comparePassword(password);
-		if (!isMatch) throw new AppError("Invalid credentials", 400);
+		if (!isMatch) throw new AppError("Invalid Email or Password", 400);
 
 		const options = {
 			maxAge: 20 * 60 * 1000, // expires in 20 mins
@@ -148,7 +150,18 @@ router.post(
 		// store access_token cookie
 		res.cookie("access_token", token, options);
 
-		res.status(200).json({ message: "You have successfully logged in." });
+		res.status(200).json({
+			message: "You have successfully logged in.",
+			data: { name: user.name, avatar: user.avatar },
+		});
 	}),
 );
+
+router.post(
+	"/logout",
+	catchAsync(async (req, res) => {
+		res.clearCookie("access_token").json({ message: "Logged out" });
+	}),
+);
+
 export default router;
