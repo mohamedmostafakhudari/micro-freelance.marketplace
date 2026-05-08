@@ -11,6 +11,42 @@ import catchAsync from "../utils/catchAsync.js";
 
 const router = express.Router();
 
+// find gigs
+router.get(
+	"/",
+	catchAsync(async (req, res) => {
+		const { limit, ...filters } = req.query;
+		let foundGigs = Gig.find(filters).limit(limit);
+
+		// const {limit, ...filters} = req.query;
+
+		// for (const [key, val] of Object.entires(filters)) {
+		// 	foundGigs = foundGigs.filter(g => g[key] === val);
+		// }
+
+		// foundGigs = foundGigs.slice
+		const populatedGigs = await foundGigs
+			.populate("seller", "name avatar")
+			.lean();
+		res.status(200).json(populatedGigs);
+	}),
+);
+
+// find a single gig
+router.get(
+	"/:slug",
+	catchAsync(async (req, res) => {
+		const { slug } = req.params;
+		let foundGig = Gig.findOne({ slug: slug });
+
+		const populatedGig = await foundGig
+			.populate("seller", "name avatar")
+			.lean();
+
+		res.status(200).json(populatedGig);
+	}),
+);
+
 router.use(authenticate);
 
 // create gig
@@ -57,45 +93,7 @@ router.post(
 
 		res
 			.status(201)
-			.json({ message: "a new gig created successfully", data: [gig] });
-	}),
-);
-
-// find gigs
-router.get(
-	"/",
-	catchAsync(async (req, res) => {
-		const { limit, ...filters } = req.query;
-		let foundGigs = Gig.find(filters).limit(limit);
-
-		// const {limit, ...filters} = req.query;
-
-		// for (const [key, val] of Object.entires(filters)) {
-		// 	foundGigs = foundGigs.filter(g => g[key] === val);
-		// }
-
-		// foundGigs = foundGigs.slice
-		const populatedGigs = await foundGigs
-			.populate("seller", "name avatar")
-			.lean();
-		res.status(200).json({ message: "all gigs", data: populatedGigs });
-	}),
-);
-
-// find a single gig
-router.get(
-	"/:id",
-	catchAsync(async (req, res) => {
-		const { id } = req.params;
-		let foundGig = Gig.findById(id);
-
-		const populatedGig = await foundGig
-			.populate("seller", "name avatar")
-			.lean();
-
-		res
-			.status(200)
-			.json({ message: `gig with id ${id}`, data: [populatedGig] });
+			.json({ message: "a new gig created successfully", data: gig });
 	}),
 );
 
@@ -120,7 +118,7 @@ router.put(
 
 		return res.status(201).json({
 			message: `Gig with id [${gigId}] got updated`,
-			data: [updatedGig],
+			data: updatedGig,
 		});
 	}),
 );
@@ -143,7 +141,7 @@ router.delete(
 
 		return res.status(200).json({
 			message: `Gig with id [${gigId}] got deleted`,
-			data: [deletedGig],
+			data: deletedGig,
 		});
 	}),
 );

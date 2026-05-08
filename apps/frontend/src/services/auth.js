@@ -3,7 +3,7 @@ import { api } from "./api";
 export async function loginUser(credentials) {
 	try {
 		const response = await api.post("/auth/login", credentials);
-
+		console.log(response);
 		return response;
 	} catch (error) {
 		if (error.response) {

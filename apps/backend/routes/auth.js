@@ -8,19 +8,12 @@ import catchAsync from "../utils/catchAsync.js";
 
 const router = express.Router();
 
-router.get(
-	"/me",
-	authenticate,
-	async function (req, res, next) {
-		const { sub: userId } = req.user;
-		const user = await User.findById(userId);
-		req.user = user;
-		next();
-	},
-	async function (req, res) {
-		res.status(200).json(req.user);
-	},
-);
+router.get("/me", authenticate, async function (req, res, next) {
+	const { sub: userId } = req.user;
+	const user = await User.findById(userId).select("_id name avatar role");
+	if (!user) return res.status(404).json({ error: "User not found" });
+	res.status(200).json(user);
+});
 
 router.get(
 	"/google",
@@ -143,7 +136,7 @@ router.post(
 		const options = {
 			maxAge: 20 * 60 * 1000, // expires in 20 mins
 			httpOnly: true, // only accessible by the web server (document.cookie won't work)
-			secure: true,
+			secure: false, // in production this have to be true
 		};
 		const token = user.generateAuthToken();
 
@@ -151,8 +144,10 @@ router.post(
 		res.cookie("access_token", token, options);
 
 		res.status(200).json({
-			message: "You have successfully logged in.",
-			data: { name: user.name, avatar: user.avatar },
+			_id: user._id,
+			name: user.name,
+			avatar: user.avatar,
+			role: user.role,
 		});
 	}),
 );

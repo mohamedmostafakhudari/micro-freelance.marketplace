@@ -1,3 +1,5 @@
+import { green, grey, orange } from "@mui/material/colors";
+import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import AuthLayout from "./components/layout/AuthLayout";
 import Root from "./components/layout/Root";
@@ -26,7 +28,7 @@ const router = createBrowserRouter([
 				element: <Home />,
 			},
 			{
-				path: "gigs/:id",
+				path: "gigs/:slug",
 				element: <GigDetails />,
 			},
 			{
@@ -83,7 +85,7 @@ const router = createBrowserRouter([
 										element: <CreateGig />,
 									},
 									{
-										path: "edit-gig",
+										path: "edit-gig/:slug",
 										element: <EditGig />,
 									},
 									{
@@ -104,8 +106,34 @@ const router = createBrowserRouter([
 	},
 ]);
 
+const theme = createTheme({
+	palette: {
+		primary: {
+			light: orange[300],
+			main: orange[500],
+			dark: orange[700],
+			darker: orange[900],
+			contrastText: "#fff",
+		},
+		secondary: {
+			light: green[300],
+			main: green[500],
+			dark: green[700],
+			darker: green[900],
+		},
+		background: {
+			default: grey[50],
+			paper: grey[100],
+		},
+	},
+});
+
 const App = () => {
-	return <RouterProvider router={router} />;
+	return (
+		<ThemeProvider theme={theme}>
+			<RouterProvider router={router} />
+		</ThemeProvider>
+	);
 };
 
 export default App;

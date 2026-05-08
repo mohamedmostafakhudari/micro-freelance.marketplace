@@ -18,7 +18,7 @@ import {
 
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Navigate, Link as RouterLink } from "react-router";
+import { Navigate, Link as RouterLink, useNavigate } from "react-router";
 import { clearError, loginThunk } from "../features/auth/authSlice";
 
 const GoogleSignInButton = styled(ButtonBase)(({ theme }) => ({
@@ -95,6 +95,8 @@ const Login = () => {
 	const [passwordError, setPasswordError] = useState(false);
 	const [showPassword, setShowPassword] = useState(false);
 
+	const navigate = useNavigate();
+
 	useEffect(() => {
 		dispatch(clearError());
 	}, []);
@@ -162,7 +164,7 @@ const Login = () => {
 		event.preventDefault();
 	};
 
-	function handleSubmit(e) {
+	async function handleSubmit(e) {
 		e.preventDefault();
 
 		const formData = {
@@ -174,7 +176,12 @@ const Login = () => {
 		const isPasswordValid = validatePassword(password);
 
 		if (isEmailValid && isPasswordValid) {
-			dispatch(loginThunk(formData));
+			try {
+				await dispatch(loginThunk(formData)).unwrap();
+				navigate("/");
+			} catch (error) {
+				console.error("Failed to login", error);
+			}
 		}
 	}
 

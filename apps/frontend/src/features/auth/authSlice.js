@@ -82,6 +82,7 @@ export const authSlice = createSlice({
 				};
 			})
 			.addCase(loginThunk.fulfilled, (state, action) => {
+				console.log(action.payload);
 				return {
 					...state,
 					loading: false,

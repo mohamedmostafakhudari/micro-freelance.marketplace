@@ -1,5 +1,7 @@
 import express from "express";
 import { authenticate } from "../middlewares/auth.middleware.js";
+import restrictTo from "../middlewares/restrictTo.middleware.js";
+import Gig from "../models/Gig.js";
 import Order from "../models/Order.js";
 import AppError from "../utils/AppError.js";
 import catchAsync from "../utils/catchAsync.js";
@@ -26,14 +28,18 @@ router.get(
 
 		const skip = (page - 1) * limit;
 
-		const foundOrders = Order.find(filter);
-
-		const populatedOrders = await foundOrders
+		const query = Order.find(filter)
 			.populate("buyer", "name avatar")
-			.popular("seller", "name avatar")
+			.populate("seller", "name avatar") // ← was .popular()
 			.sort({ createdAt: -1 })
 			.skip(skip)
 			.limit(Number(limit));
+
+		const populatedOrders = await query;
+
+		if (!populatedOrders || populatedOrders.length === 0) {
+			throw new AppError("No Orders Found", 404);
+		}
 
 		const orderCount = await Order.countDocuments(filter);
 
@@ -43,7 +49,7 @@ router.get(
 			pagination: {
 				total: orderCount,
 				page: Number(page),
-				pages: Math.ceil(total / limit),
+				pages: Math.ceil(orderCount / limit),
 			},
 		});
 	}),
@@ -61,6 +67,31 @@ router.get(
 	}),
 );
 
+// create order
+router.post(
+	"/",
+	restrictTo("buyer"),
+	catchAsync(async (req, res) => {
+		const { gigId, requirements } = req.body;
+
+		const foundGig = await Gig.findById(gigId);
+		if (!foundGig) {
+			throw new AppError("Not Found Gig", 404);
+		}
+
+		const newOrder = new Order({
+			buyer: req.user.sub,
+			seller: foundGig.seller,
+			gig: foundGig._id,
+			title: foundGig.title,
+			price: foundGig.price,
+			requirements,
+		});
+		await newOrder.save();
+
+		res.status(201).json(newOrder);
+	}),
+);
 // update order status
 router.patch(
 	"/:id/status",
