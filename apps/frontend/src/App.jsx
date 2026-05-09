@@ -12,6 +12,7 @@ import GigsDashboard from "./pages/GigsDashboard";
 import Home from "./pages/Home";
 import IncomingOrders from "./pages/IncomingOrders";
 import Login from "./pages/Login";
+import OrderComplete from "./pages/OrderComplete";
 import Orders from "./pages/Orders";
 import Profile from "./pages/Profile";
 import SignUp from "./pages/SignUp";
@@ -59,12 +60,16 @@ const router = createBrowserRouter([
 								path: "buyer",
 								children: [
 									{
-										path: "checkout",
+										path: "checkout/:slug",
 										element: <Checkout />,
 									},
 									{
 										path: "orders",
 										element: <Orders />,
+									},
+									{
+										path: "orders/complete",
+										element: <OrderComplete />,
 									},
 								],
 							},

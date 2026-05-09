@@ -1,4 +1,5 @@
 import express from "express";
+import { createStripeClient } from "../lib/stripe.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import restrictTo from "../middlewares/restrictTo.middleware.js";
 import Gig from "../models/Gig.js";
@@ -72,7 +73,7 @@ router.post(
 	"/",
 	restrictTo("buyer"),
 	catchAsync(async (req, res) => {
-		const { gigId, requirements } = req.body;
+		const { gigId, requirements, paymentIntentId } = req.body;
 
 		const foundGig = await Gig.findById(gigId);
 		if (!foundGig) {
@@ -85,6 +86,7 @@ router.post(
 			gig: foundGig._id,
 			title: foundGig.title,
 			price: foundGig.price,
+			paymentIntentId,
 			requirements,
 		});
 		await newOrder.save();
@@ -139,10 +141,33 @@ router.patch(
 	}),
 );
 
-// payment
+// create payment intent
 router.post(
-	"/:id/payment",
-	catchAsync(async (req, res) => {}),
+	"/create-payment-intent",
+	catchAsync(async (req, res) => {
+		const { gigId } = req.body;
+
+		const gig = await Gig.findById(gigId);
+		if (!gig) {
+			throw new AppError("Not Found Gig", 404);
+		}
+
+		const stripe = createStripeClient();
+
+		/* paymentIntent = object to track the payment process from initial 
+		checkout to final success or failure */
+		const paymentIntent = await stripe.paymentIntents.create({
+			amount: gig.price * 100, // amount in cents
+			currency: "usd",
+			automatic_payment_methods: {
+				enabled: true,
+			},
+		});
+		console.log(paymentIntent.client_secret);
+		res.status(200).json({
+			clientSecret: paymentIntent.client_secret,
+		});
+	}),
 );
 
 export default router;

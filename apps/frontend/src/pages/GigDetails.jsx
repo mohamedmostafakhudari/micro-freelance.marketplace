@@ -227,7 +227,7 @@ const GigDetails = () => {
 									<Button
 										variant="contained"
 										component={RouterLink}
-										to="/buyer/checkout"
+										to={`/buyer/checkout/${slug}`}
 									>
 										Purchase
 									</Button>

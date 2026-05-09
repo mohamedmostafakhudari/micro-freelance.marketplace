@@ -32,7 +32,7 @@ router.get(
 	}),
 );
 
-// find a single gig
+// find a single gig by slug
 router.get(
 	"/:slug",
 	catchAsync(async (req, res) => {
